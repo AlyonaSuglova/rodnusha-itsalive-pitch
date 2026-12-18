@@ -323,6 +323,8 @@ section.feed.night{background:radial-gradient(ellipse 66% 80% at 55% 9%,#073746,
  .liveShow .packshot.on>img:first-child{--pack-origin:-10%}
 }
 .moviePaper video{cursor:pointer}
+.replayStudy{display:none;left:22px;bottom:22px;z-index:6;border:0;border-radius:20px;padding:12px 20px;background:#082737;color:#fff;font:500 22px G,sans-serif;cursor:pointer}
+.study.final .replayStudy{display:block}
 dialog video{display:block;max-width:94vw;max-height:87vh;background:#000}
 .closeMedia{display:block;margin:10px auto;padding:7px 14px;cursor:pointer}
 

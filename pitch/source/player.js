@@ -61,7 +61,11 @@ let at=0,timer=0,cycle=0,stage=null,workCycle=0,workTimer=0,workFrame=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const modal=document.createElement('dialog');document.body.appendChild(modal);
 modal.onclick=e=>{if(e.target===modal||e.target.matches('img,button'))modal.close()};
-modal.onclose=()=>{modal.querySelector('video')?.pause();modal.replaceChildren()};
+let afterMediaClose=null;
+modal.onclose=()=>{
+ modal.querySelector('video')?.pause();modal.replaceChildren();
+ const resume=afterMediaClose;afterMediaClose=null;resume?.();
+};
 function frame(k,e){
  const s=slides[at];s.querySelectorAll('.spin,.emotion').forEach(t=>t.classList.toggle('now',t.classList.contains('spin'+k)||t.classList.contains('em'+e)))
 }
@@ -127,6 +131,7 @@ function enter(s){
  const films=[...s.querySelectorAll('video')],study=s.matches('.study');
  for(const v of films){
  v.controls=false;
+ if(study&&!proof)v.preload='auto';
  if(v.dataset.p)v.poster=media[v.dataset.p];
  if(!v.src)v.src=media[v.dataset.v];
  v.currentTime=v.dataset.v==='v3348' ? .76 : 0;
@@ -135,14 +140,20 @@ function enter(s){
  }
  function launch(){
  if(round!==cycle||s.classList.contains('final'))return;
- if(study){
- let pending=films.length;
- const stop=()=>{if(round===cycle&&!s.classList.contains('final'))finishStudy(s)};
- const lead=s.querySelector('.groupFilm video');
- if(lead){lead.onended=()=>setTimeout(stop,1000);setTimeout(stop,20000)}
- else{for(const v of films)v.onended=()=>{if(!--pending)stop()};setTimeout(stop,12400)}
+ const speedpaints=study?[...s.querySelectorAll('.moviePaper video')]:[];
+ const pending=new Set(speedpaints);
+ const complete=v=>{
+  if(!pending.delete(v)||pending.size||round!==cycle||s.classList.contains('final'))return;
+  finishStudy(s);
+ };
+ for(const v of films){
+  if(pending.has(v)){v.onended=()=>complete(v);v.onerror=()=>complete(v)}
+  v.play().catch(()=>{
+   if(round!==cycle||s.classList.contains('final'))return;
+   if(v.error)complete(v);
+   else v.controls=true;
+  });
  }
- for(const v of films)v.play().catch(()=>{if(round===cycle)v.controls=true});
  }
  if(proof){if(study)finishStudy(s);return}
  if(study&&!reduce.matches)setTimeout(launch,s.matches('.family')?500:1050);else launch();
@@ -272,9 +283,20 @@ for(const preview of document.querySelectorAll('.moviePaper video')){
   const close=document.createElement('button');
   close.type='button';close.className='closeMedia';close.textContent='Закрыть';
   modal.replaceChildren(clip,close);
+  const slide=preview.closest('section');
+  const round=cycle;
+  const position=preview.currentTime;
+  const running=[...slide.querySelectorAll('video')].filter(v=>!v.paused&&!v.ended);
+  for(const v of running)v.pause();
+  afterMediaClose=()=>{
+   if(round!==cycle||slide.classList.contains('final'))return;
+   if(!preview.ended&&Number.isFinite(clip.currentTime))preview.currentTime=clip.currentTime;
+   for(const v of running)v.play().catch(()=>v.controls=true);
+  };
   modal.showModal();
-  clip.addEventListener('loadedmetadata',()=>{clip.currentTime=Math.min(preview.currentTime,clip.duration)},{once:true});
-  clip.play().catch(()=>{clip.muted=true;return clip.play()}).catch(()=>{});
+  clip.muted=true;
+  clip.addEventListener('loadedmetadata',()=>{clip.currentTime=Math.min(position,clip.duration)},{once:true});
+  clip.play().catch(()=>{});
  };
 }
 function toggleFilm(){if(!stage)return;const v=stage.clips[stage.index];if(v.paused)v.play().catch(()=>v.controls=true);else v.pause()}
@@ -307,7 +329,16 @@ document.querySelectorAll('.epWatch,.phone[role=button]').forEach(btn=>{
  btn.onclick=e=>{e.stopPropagation();playep(btn.closest('section'))};
  if(btn.matches('[role="button"]'))btn.onkeydown=e=>{if(!stage&&[' ','Enter'].includes(e.key)){e.preventDefault();e.stopPropagation();playep(btn.closest('section'))}};
 });
-document.querySelectorAll('.study .tabletop').forEach(t=>t.onclick=e=>{const s=t.closest('section');if(s.classList.contains('full'))return;e.stopPropagation();openSheet(s)});
+document.querySelectorAll('.study .tabletop').forEach(t=>{
+ t.onclick=e=>e.stopPropagation();
+ if(proof||!t.querySelector('.moviePaper video'))return;
+ const replay=document.createElement('button');
+ replay.type='button';
+ replay.className='p replayStudy';
+ replay.textContent='Снова показать спидпейнты';
+ replay.onclick=e=>{e.stopPropagation();show(at)};
+ t.append(replay);
+});
 document.querySelectorAll('.zoomable').forEach(a=>a.onclick=e=>{e.stopPropagation();{const s=a.closest('.study');if(s&&!s.classList.contains('full')){openSheet(s);return}}modal.innerHTML='<img src="'+(a.querySelector('.view.active')||a.querySelector('img')).src+'">';modal.showModal()});
 const big=document.querySelector('.bigfilm video');
 if(big){
