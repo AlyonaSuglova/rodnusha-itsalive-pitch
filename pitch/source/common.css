@@ -148,11 +148,11 @@ dialog{background:#061f2c}dialog::backdrop{background:#021729d6}
 .job.active{z-index:3}
 .job:not(.active):hover img{filter:brightness(1.1)}
 .job:focus-visible{outline:4px solid var(--foam)}
-.job .byline{position:absolute;inset:auto 0 0;padding:82px 29px 26px;background:linear-gradient(to top,#001521e6,transparent);display:flex;flex-direction:column;opacity:0;white-space:nowrap;transition:opacity .16s}
+.job .byline{position:absolute;z-index:1;inset:auto 0 0;padding:82px 29px 26px;background:linear-gradient(to top,#001521e6,transparent);display:flex;flex-direction:column;opacity:0;white-space:nowrap;transition:opacity .16s}
 .job.active .byline{opacity:1;transition-delay:.28s}
 .byline span{font:500 23px/1.3 G;color:var(--accent);margin-bottom:5px}
 .byline b{font:530 45px/.99 G;letter-spacing:-.05em;color:#fff4db}
-.job i{position:absolute;inset:auto 0 0;height:6px;transform:scaleX(0);transform-origin:0 50%;background:#83dbce;pointer-events:none}
+.job i{position:absolute;z-index:2;inset:auto 0 0;height:6px;transform:scaleX(0);transform-origin:0 50%;background:#83dbce;pointer-events:none}
 .job:not(.active) i{visibility:hidden}
 .job[data-work="5"] video{object-position:center 42%}
 .job[data-work="2"] video{object-position:55% 50%}
@@ -335,7 +335,7 @@ dialog video{display:block;max-width:94vw;max-height:87vh;background:#000}
 .feature.filmEnding .film.live{opacity:0}
 @media (prefers-reduced-motion:reduce){.feature .film.live{transition:none}}
 
-.job img.workAnimation{opacity:0;pointer-events:none;object-position:50% 50%}
+.job img.workAnimation{z-index:0;opacity:0;pointer-events:none;object-position:50% 50%}
 .job[data-work="2"] img.workAnimation{object-position:55% 50%}
 .job[data-work="3"] img.workAnimation{object-position:50% 77%}
 .job[data-work="5"] img.workAnimation{object-position:center 42%}
