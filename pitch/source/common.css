@@ -175,7 +175,7 @@ body.showFilm .feature{visibility:visible}
 
 /* Studio, opening and project index. */
 .day.studio{background:linear-gradient(140deg,#f9fbfc,#fff 56%)}
-.studioLogo{left:86px;top:930px;width:390px;height:99px;object-fit:contain!important}
+.studioLogo{left:86px;top:946px;width:342px;height:78px;object-fit:contain!important;object-position:left bottom}
 .opening{left:76px;top:276px;font-size:213px;line-height:.96;letter-spacing:-.02em;transform:scaleX(.804);color:#102a40}
 .studioCast{bottom:4px;right:-62px;width:1080px;height:auto;mask-image:linear-gradient(to right,transparent 0%,black 5%,black 100%);object-fit:contain!important}
 .worksTitle{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;line-height:1;text-align:center;padding:0 0 6px}
@@ -341,4 +341,8 @@ dialog video{display:block;max-width:94vw;max-height:87vh;background:#000}
 .job[data-work="5"] img.workAnimation{object-position:center 42%}
 html:not(.editing) .job.active.workMoving img.workAnimation[src]{opacity:1}
 .drawingPreview{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.study:not(.final) .moviePaper{z-index:2}
+@media(prefers-reduced-motion:no-preference){
+ .liveShow .study:is(.search,.family).on:not(.final) .moviePaper{animation-duration:.42s;animation-delay:.12s}
+}
 html.editing .drawingPreview{display:none}
