@@ -22,7 +22,9 @@ for(const el of document.querySelectorAll('main '+pick2.split(',').join(',main '
 for(const el of document.querySelectorAll('main .nets'))if(!el.dataset.ed)el.dataset.ed=String(id++);
 // Картинки, которые можно двигать и масштабировать в режиме правки
 const imPick='main section img:not([data-i=waterLogo]):not([data-i=inv]):not(.partners img):not(.pThumb img)';
-document.querySelectorAll(imPick).forEach((el,i)=>el.dataset.im=String(i));
+const editableImages=[...document.querySelectorAll(imPick)];
+editableImages.push(...document.querySelectorAll('main section img:not(:is('+imPick+'))'));
+editableImages.forEach((el,i)=>el.dataset.im=String(i));
 const items=deckVisibility.identify(sections);
 const itemIds=new Map([...items].map(([id,el])=>[el,id]));
 const pristine='<!doctype html>\n'+root.outerHTML;
@@ -54,6 +56,59 @@ deckVisibility.apply(items,removed);
 sections=allSections.filter(s=>!removed.has(shot(s)));
 deckVisibility.number(sections);
 let selected=null;
+const pictureKey='rodPictures:'+sig+':'+theme;
+const pictures=new Map();
+let pictureDb;
+function openPictures(){
+ if(!pictureDb)pictureDb=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('rodnusha-editor',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('pictures');
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+ return pictureDb;
+}
+function pictureSource(el,src){
+ el.setAttribute('data-rod-image','');el.removeAttribute('srcset');el.src=src;
+}
+const pictureLoad=openPictures().then(db=>new Promise((resolve,reject)=>{
+ const request=db.transaction('pictures').objectStore('pictures').get(pictureKey);
+ request.onsuccess=()=>resolve(request.result);
+ request.onerror=()=>reject(request.error);
+})).then(values=>{
+ for(const [id,src] of Object.entries(values||{})){
+  const el=editableImages[id];
+  if(el){pictures.set(id,src);pictureSource(el,src)}
+ }
+}).catch(()=>{});
+let savePictures=Promise.resolve();
+async function replacePicture(file,target){
+ if(!file?.type.startsWith('image/')||!target)return;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1920/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close();
+  const src=canvas.toDataURL('image/webp',.94);
+  await pictureLoad;
+  const id=target.dataset.im;
+  pictures.set(id,src);pictureSource(target,src);markEdited();
+  const values=Object.fromEntries(pictures);
+  savePictures=savePictures.catch(()=>{}).then(async()=>{
+   const db=await openPictures();
+   await new Promise((resolve,reject)=>{
+    const tx=db.transaction('pictures','readwrite');
+    tx.objectStore('pictures').put(values,pictureKey);
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+   });
+  });
+  await savePictures;
+  say('Картинка заменена и сохранена в браузере');
+ }catch(e){say('Не удалось сохранить картинку в браузере. Правку можно сохранить в HTML.')}
+}
 const themeKey='rodSlideThemes:'+sig;
 let slideThemes={};
 try{slideThemes=JSON.parse(localStorage.getItem(themeKey)||'{}')||{}}catch(e){}
@@ -116,16 +171,19 @@ bar.innerHTML=`<div class="pTheme" role="group" aria-label="Тема текущ�
 <div class="pStrip"></div>
 <button class="pArrow" data-a="next" title="Вперёд (→)">›</button>
 <div class="pCount"></div>
-<button data-a="edit" aria-pressed="false" title="Править текст (E)">✎ Править текст</button>
+<button data-a="edit" aria-pressed="false" title="Править текст и картинки (E)">Править</button>
+<button data-a="picture" title="Выберите картинку на слайде, затем нажмите Ctrl+V" hidden>Заменить картинку</button>
 <button data-a="delete" title="Удалить выделенное или текущий слайд (Backspace)" hidden>Удалить</button>
 <button data-a="undo" title="Отменить последнее удаление (Ctrl+Z)" hidden>Вернуть</button>
-<button data-a="save" title="Скачать файл с правками">Сохранить</button>
+<button data-a="exports" title="Обновить показ и скачать файлы">Публикация и файлы</button>
 <button data-a="share" title="Скопировать ссылку на показ">Ссылка на показ</button>
 <button class="pPrimary" data-a="full" title="Полный экран (F)">⛶ Полный экран</button>`;
 const hint=document.createElement('div');hint.className='pHint';
+const picker=document.createElement('input');picker.type='file';picker.accept='image/*';
+picker.onchange=()=>{replacePicture(picker.files[0],selected?.closest('[data-im]'));picker.value=''};
 function mount(){
  if(bar.isConnected)return;
- document.body.append(bar,hint);build();
+ document.body.append(bar,hint);build();pictureLoad.then(markEdited);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
 else queueMicrotask(mount);
@@ -164,7 +222,7 @@ function build(){
   bar.onclick=e=>{
     e.stopPropagation();const a=e.target.closest('[data-a]')?.dataset.a;
     if(a==='prev')go(cur()-1);if(a==='next')go(cur()+1);
-    if(a==='full')full();if(a==='edit')edit(!root.classList.contains('editing'));if(a==='save')save();if(a==='share')share();if(a==='delete')deleteSelected();if(a==='undo')undoRemoval();
+    if(a==='full')full();if(a==='edit')edit(!root.classList.contains('editing'));if(a==='exports')window.rodExports.open({file,serialize:async()=>{await pictureLoad;return exportHtml()},save});if(a==='picture')picker.click();if(a==='share')share();if(a==='delete')deleteSelected();if(a==='undo')undoRemoval();
   };
   markEdited();sync();setInterval(sync,250);refit();
   if(sessionStorage.getItem('rodEditing')){
@@ -194,6 +252,7 @@ function episodeTitle(s){
   return title.textContent.trim();
 }
 async function share(){
+  if(pictures.size&&!window.rodExports.isPublished(exportHtml())){say('Опубликуйте правки через «Публикация и файлы», чтобы картинки появились у зрителей');return}
   const base=location.protocol==='file:'?'https://rodnusha-itsalive.itsalive.chatgpt.site/pitch/'+file:new URL(file,location.href).href;
   const url=new URL(base);
   url.search='';url.hash='';url.searchParams.set('show','');
@@ -221,7 +280,7 @@ function sync(){
 }
 function markEdited(){
   const thumbs=bar.querySelectorAll('.pThumb');
-  sections.forEach((s,i)=>thumbs[i]?.classList.toggle('edited',([...s.querySelectorAll('[data-ed]')].some(el=>el.dataset.ed in edits)||[...s.querySelectorAll('[data-im]')].some(el=>el.dataset.im in pos))));
+  sections.forEach((s,i)=>thumbs[i]?.classList.toggle('edited',([...s.querySelectorAll('[data-ed]')].some(el=>el.dataset.ed in edits)||[...s.querySelectorAll('[data-im]')].some(el=>el.dataset.im in pos||pictures.has(el.dataset.im)))));
 }
 
 // Полный экран: панель прячется, Esc возвращает
@@ -237,7 +296,7 @@ function edit(on){
   select(null);
   bar.querySelector('[data-a=delete]').hidden=!on;
   bar.querySelector('[data-a=undo]').hidden=!on||!removalHistory.length;
-  if(on)say('Backspace удаляет. Shift + клик выделяет текст. Ctrl + Z возвращает удалённое');
+  if(on)say('Выберите картинку и нажмите Ctrl + V. Backspace удаляет выделенное.');
 }
 document.addEventListener('input',e=>{
   const el=e.target.closest?.('[data-ed]');if(!el)return;
@@ -254,6 +313,7 @@ function select(el){
  selected?.removeAttribute('data-edit-selected');
  selected=el;
  selected?.setAttribute('data-edit-selected','');
+ bar.querySelector('[data-a=picture]').hidden=!selected?.matches('[data-im]');
 }
 function saveRemovals(){
  try{localStorage.setItem(removalKey,JSON.stringify(removalHistory))}catch(e){}
@@ -287,17 +347,18 @@ function undoRemoval(){
  say('Элемент возвращён');
 }
 addEventListener('click',e=>{
- if(!root.classList.contains('editing')||e.target.closest('.pBar'))return;
+ if(!root.classList.contains('editing')||e.target.closest('.pBar,.rodExports'))return;
  const current=sections[cur()];
- let el=e.target;
- while(el&&el!==current&&!itemIds.has(el))el=el.parentElement;
+ let el=e.target.closest?.('[data-im]')||e.target;
+ while(el&&el!==current&&!itemIds.has(el)&&!el.matches('[data-im]'))el=el.parentElement;
  select(el&&el!==current&&current.contains(el)?el:null);
- if(e.shiftKey){e.preventDefault();document.activeElement?.blur()}
+ if(e.shiftKey||selected?.matches('[data-im]')){e.preventDefault();document.activeElement?.blur()}
  e.stopImmediatePropagation();
 },true);
-addEventListener('pointerdown',e=>{if(root.classList.contains('editing')&&!e.target.closest('.pBar')){if(e.shiftKey)e.preventDefault();else startPan(e);e.stopImmediatePropagation()}},true);
+addEventListener('pointerdown',e=>{if(root.classList.contains('editing')&&!e.target.closest('.pBar,.rodExports')){if(e.shiftKey)e.preventDefault();else startPan(e);e.stopImmediatePropagation()}},true);
 addEventListener('touchend',e=>{if(root.classList.contains('editing'))e.stopImmediatePropagation()},true);
 addEventListener('keydown',e=>{
+  if(e.target.closest?.('.rodExports'))return;
   const typing=Boolean(e.target.isContentEditable);
   if(typing){e.stopImmediatePropagation();if(e.key==='Escape')e.target.blur();return}
   if(root.classList.contains('editing')){
@@ -309,12 +370,17 @@ addEventListener('keydown',e=>{
   else if(root.classList.contains('editing')&&e.key==='Escape'){e.stopImmediatePropagation();edit(false)}
 },true);
 document.addEventListener('paste',e=>{
+  if(!root.classList.contains('editing'))return;
+  const image=[...e.clipboardData.items].find(item=>item.kind==='file'&&item.type.startsWith('image/'))?.getAsFile();
+  if(image&&selected?.matches('[data-im]')){
+    e.preventDefault();replacePicture(image,selected);return;
+  }
   if(!e.target.closest?.('[data-ed]'))return;
   e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));
 },true);
 
 // Сохранить: исходная разметка + правки, отдаём файлом
-function save(){
+function exportHtml(){
   const doc=new DOMParser().parseFromString(pristine,'text/html');
   for(const el of document.querySelectorAll('[data-ed]')){const t=doc.querySelector('[data-ed="'+el.dataset.ed+'"]');if(t)t.innerHTML=el.innerHTML}
   for(const [k,v] of Object.entries(pos)){const t=doc.querySelector('[data-im="'+k+'"]');if(!t)continue;t.style.objectPosition=v.x+'% '+v.y+'%';if(v.z>1.001){t.style.transform='scale('+v.z+')';t.style.transformOrigin=v.x+'% '+v.y+'%'}else{t.style.transform='';t.style.transformOrigin=''}}
@@ -326,11 +392,19 @@ function save(){
   });
   deckVisibility.apply(deckVisibility.identify(saved),removed);
   deckVisibility.number(saved.filter(s=>!s.hasAttribute('data-removed')));
+  for(const [id,src] of pictures){
+    const target=doc.querySelector('[data-im="'+id+'"]');
+    if(target)pictureSource(target,src);
+  }
   doc.querySelectorAll('[data-im]').forEach(el=>{el.removeAttribute('data-im');el.removeAttribute('data-op');el.removeAttribute('data-tf')});
   doc.querySelectorAll('[data-ed]').forEach(el=>el.removeAttribute('data-ed'));
   doc.documentElement.classList.remove('withBar','editing','liveShow');
   doc.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
-  const html='<!doctype html>\n'+doc.documentElement.outerHTML;
+  return '<!doctype html>\n'+doc.documentElement.outerHTML;
+}
+async function save(){
+  await pictureLoad;
+  const html=exportHtml();
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=file;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   say('Скачан '+file+'. Замените им файл в папке Full');

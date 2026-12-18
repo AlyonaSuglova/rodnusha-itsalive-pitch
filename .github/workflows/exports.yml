@@ -1,0 +1,60 @@
+name: Сборка файлов «Роднуши»
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pitch/**'
+      - '.github/export/**'
+      - '.github/workflows/exports.yml'
+      - 'index.html'
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: Версия конструктора
+        type: choice
+        options: [light, dark]
+        default: light
+permissions:
+  contents: write
+concurrency:
+  group: rodnusha-exports
+  cancel-in-progress: false
+
+jobs:
+  exports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Подготовить браузер и инструменты
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rodnusha-node" playwright@1.58.2
+          "$RUNNER_TEMP/rodnusha-node/node_modules/.bin/playwright" install --with-deps chromium
+          python -m pip install Pillow==12.1.1 lxml==6.0.2
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Записать слайды и собрать файлы
+        env:
+          REQUESTED_THEME: ${{ inputs.theme }}
+          NODE_PATH: ${{ runner.temp }}/rodnusha-node/node_modules
+        run: |
+          theme=light
+          if [ "$REQUESTED_THEME" = dark ] || { [ -z "$REQUESTED_THEME" ] && git diff HEAD^ HEAD --name-only | grep -Fxq pitch/dark.html && ! git diff HEAD^ HEAD --name-only | grep -Fxq pitch/light.html; }; then theme=dark; fi
+          node .github/export/render.cjs "$RUNNER_TEMP/rodnusha-frames" "$theme"
+          python .github/export/package.py "$RUNNER_TEMP/rodnusha-frames" "$RUNNER_TEMP/rodnusha-files" "$theme"
+      - name: Обновить файлы для скачивания
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view exports >/dev/null 2>&1; then
+            gh release create exports --target "$GITHUB_SHA" --title "Файлы для показа «Роднуши»" --notes "ZIP с сайтом, PowerPoint со встроенными видео и PDF."
+          fi
+          gh release upload exports "$RUNNER_TEMP"/rodnusha-files/* --clobber
+          gh release edit exports --notes "Сборка $GITHUB_SHA. [Ход сборки]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."

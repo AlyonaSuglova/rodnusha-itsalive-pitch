@@ -12,7 +12,7 @@ function applySlideTheme(s){
   s.classList.toggle('night',originalThemes.get(s)==='dark'&&s.dataset.builtInNight==='true'&&!light);
   s.classList.toggle('day',s.dataset.builtInDay==='true'||light||s.dataset.theme==='dark');
   s.classList.toggle('pearl',s.dataset.builtInPearl==='true'||Boolean(s.dataset.theme));
-  for(const im of s.querySelectorAll('img[data-i="waterLogo"],img[data-i="inv"]'))im.src=media[theme==='dark'?'inv':'waterLogo'];
+  for(const im of s.querySelectorAll('img[data-i="waterLogo"]:not([data-rod-image]),img[data-i="inv"]:not([data-rod-image])'))im.src=media[theme==='dark'?'inv':'waterLogo'];
  }
 }
 for(const s of slides){
