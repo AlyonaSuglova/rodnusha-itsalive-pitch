@@ -202,6 +202,10 @@ function expand(id,initial,ticket){
  }
  morphFrame=requestAnimationFrame(tick);
 }
+function loadWork(clip){
+ clip.defaultMuted=true;clip.muted=true;clip.playsInline=true;clip.preload='auto';
+ if(!clip.src)clip.src=media[clip.dataset.v];
+}
 function beginWorks(){
  featured=-1;
  tiles.forEach(t=>{t.className='job';t.querySelector('i').style.transform='scaleX(0)'});
@@ -214,7 +218,7 @@ function runJob(i,initial=false){
  featured=i;
  tiles.forEach((a,j)=>{
   const clip=a.querySelector('video');
-  clip.onended=clip.onplaying=clip.onerror=null;clip.pause();
+  clip.onended=clip.onplaying=clip.onwaiting=clip.onerror=null;clip.pause();
   a.classList.remove('inplay');a.classList.toggle('active',i===j);a.setAttribute('aria-pressed',String(i===j));
  });
  expand(i,initial,ticket);
@@ -229,20 +233,27 @@ function runJob(i,initial=false){
   bar.style.transform='scaleX('+fraction+')';
   if(!v.ended&&!v.paused)workFrame=requestAnimationFrame(progress);
  }
- const skip=()=>{if(ticket===workCycle){clearTimeout(workTimer);workTimer=setTimeout(step,beat*1000)}};
+ const scheduleSkip=delay=>{
+  if(ticket!==workCycle)return;
+  clearTimeout(workTimer);
+  workTimer=setTimeout(step,delay);
+ };
+ const skip=()=>scheduleSkip(beat*1000);
  v.onplaying=()=>{if(ticket===workCycle){
   clearTimeout(workTimer);lead.classList.add('inplay');cancelAnimationFrame(workFrame);progress();
   const upcoming=tiles[nextId].querySelector('video');
-  if(!upcoming.src){upcoming.preload='metadata';upcoming.src=media[upcoming.dataset.v]}
+  loadWork(upcoming);
  }};
+ v.onwaiting=()=>scheduleSkip(15000);
  v.onended=step;v.onerror=skip;
- if(!v.src)v.src=media[v.dataset.v];
- v.muted=true;v.currentTime=start;v.play().catch(skip);
+ loadWork(v);
+ scheduleSkip(15000);
+ v.currentTime=start;v.play().catch(skip);
 }
 tiles.forEach((t,i)=>t.onclick=e=>{
  e.stopPropagation();if(i!==featured){runJob(i);return}
  const v=t.querySelector('video');
- if(v.paused){clearTimeout(workTimer);v.play().catch(()=>runJob(i))}else v.pause()
+ if(v.paused){v.play().catch(()=>runJob(i))}else{clearTimeout(workTimer);v.pause()}
 });
 
 // The film is reparented outside scaled <main>, so no text, phone or wallpaper is visible.
@@ -348,3 +359,4 @@ if(big){
  big.onclick=e=>{e.stopPropagation();if(big.paused)resume();else big.pause()};
 }
 home()
+if(!proof&&slides[at].dataset.n==='01')loadWork(tiles[0].querySelector('video'));
