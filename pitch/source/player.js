@@ -131,11 +131,11 @@ function enter(s){
  const films=[...s.querySelectorAll('video')],study=s.matches('.study');
  for(const v of films){
  v.controls=false;
+ v.defaultMuted=true;v.muted=true;v.playsInline=true;
  if(study&&!proof)v.preload='auto';
  if(v.dataset.p)v.poster=media[v.dataset.p];
  if(!v.src)v.src=media[v.dataset.v];
  v.currentTime=v.dataset.v==='v3348' ? .76 : 0;
- v.muted=true;
  if(study)v.playbackRate=({v3344:15,v3345:1.5,v3346:3,v3347:2,v3348:1.25})[v.dataset.v]||1;
  }
  function launch(){
@@ -156,7 +156,7 @@ function enter(s){
  }
  }
  if(proof){if(study)finishStudy(s);return}
- if(study&&!reduce.matches)setTimeout(launch,s.matches('.family')?500:1050);else launch();
+ launch();
 }
 // Showcase. Each tile stays in its own row throughout the loop.
 const tiles=[...document.querySelectorAll('.job')],grid=document.querySelector('.works');
