@@ -78,7 +78,7 @@ const pictureLoad=openPictures().then(db=>new Promise((resolve,reject)=>{
 })).then(values=>{
  for(const [id,src] of Object.entries(values||{})){
   const el=editableImages[id];
-  if(el){pictures.set(id,src);pictureSource(el,src)}
+  if(el&&(!el.hasAttribute('data-rod-image')||el.getAttribute('src')!==src)){pictures.set(id,src);pictureSource(el,src)}
  }
 }).catch(()=>{});
 let savePictures=Promise.resolve();
