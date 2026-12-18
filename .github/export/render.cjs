@@ -70,13 +70,13 @@ async function run(){
       // Load the target page once, then restart its animation from another slide.
       const other=slides.find(item=>item.n!==slide.n);
       if(other){
-        await page.goto(base+'?show#'+slide.n,{waitUntil:'domcontentloaded'});
+        await page.goto(base+'?show&capture=1#'+slide.n,{waitUntil:'domcontentloaded'});
         await assets(page);
-        await page.goto(base+'?show#'+other.n,{waitUntil:'domcontentloaded'});
+        await page.goto(base+'?show&capture=1#'+other.n,{waitUntil:'domcontentloaded'});
         await page.locator(`section.on[data-n="${other.n}"]`).waitFor();
       }
       const start=performance.now();
-      await page.goto(base+'?show#'+slide.n,{waitUntil:'domcontentloaded'});
+      await page.goto(base+'?show&capture=1#'+slide.n,{waitUntil:'domcontentloaded'});
       await page.locator(`section.on[data-n="${slide.n}"]`).waitFor();
       const durations=[];
       const length=motion.get(slide.id);

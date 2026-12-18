@@ -273,6 +273,7 @@ section.feed.night{background:radial-gradient(ellipse 66% 80% at 55% 9%,#073746,
 @property --theta{syntax:'<angle>';inherits:false;initial-value:0deg}
 .study .tabletop .lastpaper{transition:left .9s cubic-bezier(.2,.8,.2,1),top .9s cubic-bezier(.2,.8,.2,1),width .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1),--theta .9s cubic-bezier(.2,.8,.2,1)}
 .study .tabletop .lastpaper .view{transition:width .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1)}
+.study.family .tabletop .lastpaper,.study.family .tabletop .lastpaper .view{transition-duration:.22s}
 .study.full .tabletop .lastpaper{left:216px!important;top:12px!important;width:1321px!important;height:743px!important;--theta:0deg!important;z-index:5}
 .study.full .tabletop .lastpaper .view{width:1321px!important;height:743px!important}
 .study .tabletop>.paper:not(.lastpaper),.study .tabletop>.carry{transition:opacity .6s}
@@ -301,13 +302,14 @@ section.feed.night{background:radial-gradient(ellipse 66% 80% at 55% 9%,#073746,
 .episode.pearl.epBleed .still,.episode.pearl.epBleed .phone{top:0!important;width:640px!important;height:1080px!important;border-radius:0!important;box-shadow:none!important;outline:none!important;border:0!important;animation:none!important;transform:none!important}
 .episode.pearl.epBleed .frameA{left:0!important;z-index:1}
 .episode.pearl.epBleed .phone{left:640px!important;z-index:1;background:#06141d!important}
-.episode.pearl.epBleed .frameB{left:1280px!important;z-index:1}
+.episode.pearl.epBleed .frameB{left:1278px!important;width:642px!important;z-index:1}
 .episode.pearl.epBleed .phone:before,.episode.pearl.epBleed .phone:after{display:none!important}
 .episode.pearl.epBleed .phone>.p{left:0!important;top:0!important;width:640px!important;height:1080px!important}
 .episode.pearl.epBleed .phone .filmPoster{object-fit:cover}
 .episode.pearl.epBleed .phone .posterTitle{top:auto!important;bottom:110px!important;left:110px!important;width:420px!important;height:84px!important}
 .episode.pearl.epBleed .phone>.p:not(.txt):not(img){background:linear-gradient(180deg,transparent 60%,#03121cb8 86%,#03121c)!important}
 .episode.pearl.epBleed .still .shot{transform:none!important}
+.episode.pearl.epBleed .frameB .shot{left:0!important;width:100%!important}
 .episode.pearl.epBleed .story{z-index:3}
 .episode.pearl.epBleed>img[data-i="inv"],.episode.pearl.epBleed>.txt{z-index:3}
 

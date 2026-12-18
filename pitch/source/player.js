@@ -77,7 +77,7 @@ function show(i){
  prev.classList.remove('final','full');
  clearTimeout(prev._full);
  at=Math.min(slides.length-1,Math.max(0,i));let s=slides[at];
- for(let im of s.querySelectorAll('img[data-i]'))if(!im.src)im.src=media[im.dataset.i];
+ for(const im of s.querySelectorAll('img[data-i]')){im.fetchPriority='high';if(!im.src)im.src=media[im.dataset.i]}
  applySlideTheme(s);
  s.classList.add('on');frame(0,0);let t=0;
  if(!proof&&s.querySelector('.spin'))timer=setInterval(()=>{t++;frame(t%8,Math.floor(t/3)%4)},480);
@@ -89,7 +89,7 @@ onhashchange=home;
 function next(){
  if(stage){transitionFromFilm(stage,0);return}
  const s=slides[at];
- if(s.classList.contains('study')&&!s.classList.contains('final')){finishStudy(s);return}
+ if(s.classList.contains('study')&&!s.classList.contains('final')){finishStudy(s,s.classList.contains('family'));return}
  if(s.querySelector('.epWatch')){playep(s);return}
  show(at+1)
 }
@@ -108,13 +108,53 @@ onkeydown=e=>{
 let startX=0,lastSwipe=-1000;onpointerdown=e=>startX=e.clientX;
 onclick=e=>{if(modal.open||stage||performance.now()-lastSwipe<400||e.target.closest('a,button,video,input,dialog,.feature,.phone,.zoomable'))return;if(Math.abs(e.clientX-startX)>60)return;e.clientX<innerWidth*.13?prev():next()};
 ontouchend=e=>{if(modal.open)return;let dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>60){lastSwipe=performance.now();dx<0?next():prev()}};
-function openSheet(s){clearTimeout(s._full);if(!s.classList.contains('final'))finishStudy(s,true);s.classList.add('full')}
+function openSheet(s){if(!s.classList.contains('final'))finishStudy(s,true);s.classList.add('full')}
 function finishStudy(s,now){
- s.classList.add('final');clearTimeout(s._full);if(proof||s.matches('.study.search'))s.classList.add('full');else if(!now)s._full=setTimeout(()=>{if(s.classList.contains('on')&&s.classList.contains('final'))s.classList.add('full')},1300);for(const film of s.querySelectorAll('video'))film.pause();
+ s.classList.add('final');clearTimeout(s._full);if(proof||now||s.matches('.study.search,.study.family'))s.classList.add('full');else if(!now)s._full=setTimeout(()=>{if(s.classList.contains('on')&&s.classList.contains('final'))s.classList.add('full')},1300);for(const film of s.querySelectorAll('video'))film.pause();
  const pages=[...s.querySelectorAll('.lastpaper .view')];
  if(!proof&&pages.length>1&&!reduce.matches){
-  clearInterval(timer);let j=0;timer=setInterval(()=>{if(!modal.open&&s.classList.contains('on')){j=(j+1)%pages.length;pages.forEach((v,i)=>v.classList.toggle('active',i===j))}},3300)
+  clearInterval(timer);let j=0;timer=setInterval(()=>{if(!modal.open&&s.classList.contains('on')){j=(j+1)%pages.length;pages.forEach((v,i)=>v.classList.toggle('active',i===j))}},s.classList.contains('family')?1850:3300)
  }
+}
+const warmVideoUrls=new Map();
+function prepareVideo(video){
+ const key=video.dataset.v;
+ const warm=warmVideoUrls.get(key);
+ if(warm&&video.getAttribute('src')!==warm){video.src=warm;return}
+ if(!video.src&&media[key])video.src=media[key];
+}
+async function warmDeck(){
+ const mediaKeys=new Map();
+ const active=slides[at];
+ for(const slide of slides){
+  for(const image of slide.querySelectorAll('img[data-i]')){
+   if(image.src||!media[image.dataset.i]||image.closest('[data-removed]'))continue;
+   image.loading='eager';
+   image.fetchPriority=slide===active?'high':'low';
+   image.src=media[image.dataset.i];
+  }
+  for(const video of slide.querySelectorAll('video[data-v]')){
+   const key=video.dataset.v;
+   if(!media[key]||video.closest('[data-removed]')||mediaKeys.has(key))continue;
+   if(video.dataset.p&&media[video.dataset.p])video.poster=media[video.dataset.p];
+   mediaKeys.set(key,video.closest('.feature')?3:slide.matches('.camera:not(.packshot)')?0:slide.matches('.study')?1:2);
+  }
+ }
+ if(!['https:','http:'].includes(location.protocol))return;
+ const queue=[...mediaKeys].sort((a,b)=>a[1]-b[1]).map(([key])=>key);
+ async function worker(){
+  while(queue.length){
+   const key=queue.shift();
+   try{
+    const reply=await fetch(media[key],{priority:'low'});
+    if(reply.ok){
+     const blob=await reply.blob();
+     if(blob.size&&blob.type.startsWith('video/'))warmVideoUrls.set(key,URL.createObjectURL(blob));
+    }
+   }catch{}
+  }
+ }
+ await Promise.all([worker(),worker(),worker()]);
 }
 function enter(s){
  const round=cycle;
@@ -132,9 +172,9 @@ function enter(s){
  for(const v of films){
  v.controls=false;
  v.defaultMuted=true;v.muted=true;v.playsInline=true;
- if(study&&!proof)v.preload='auto';
+ if(!proof)v.preload='auto';
  if(v.dataset.p)v.poster=media[v.dataset.p];
- if(!v.src)v.src=media[v.dataset.v];
+ prepareVideo(v);
  v.currentTime=v.dataset.v==='v3348' ? .76 : 0;
  if(study)v.playbackRate=({v3344:15,v3345:1.5,v3346:3,v3347:2,v3348:1.25})[v.dataset.v]||1;
  }
@@ -204,7 +244,7 @@ function expand(id,initial,ticket){
 }
 function loadWork(clip){
  clip.defaultMuted=true;clip.muted=true;clip.playsInline=true;clip.preload='auto';
- if(!clip.src)clip.src=media[clip.dataset.v];
+ prepareVideo(clip);
 }
 function beginWorks(){
  featured=-1;
@@ -270,7 +310,7 @@ function playep(s){
  if(stage!==fc)return;
  fc.index=k;let live=clips[k];
  for(const c of clips){c.classList.toggle('live',c===live);c.controls=c===live}
- if(!live.src)live.src=media[live.dataset.v];live.currentTime=0;live.muted=false;live.playsInline=true;
+ prepareVideo(live);live.currentTime=0;live.muted=false;live.playsInline=true;
  live.onended=()=>{
   if(stage!==fc)return;
   if(clips[k+1])play(k+1);
@@ -280,7 +320,7 @@ function playep(s){
  live.onpause=()=>{if(stage===fc&&!live.ended)el.classList.remove('immersive')};
  live.onplay=()=>{if(stage===fc){cancelFilmTransition(fc);el.onpointermove()}};
  live.play().catch(()=>{if(stage===fc)live.controls=true});
- if(clips[k+1]&&!clips[k+1].src){clips[k+1].preload='auto';clips[k+1].src=media[clips[k+1].dataset.v]}
+ if(clips[k+1]&&!clips[k+1].src){clips[k+1].preload='auto';prepareVideo(clips[k+1])}
  }
  play(0);
 }
@@ -288,7 +328,7 @@ for(const preview of document.querySelectorAll('.moviePaper video')){
  preview.onclick=e=>{
   e.stopPropagation();
   const clip=document.createElement('video');
-  clip.src=preview.currentSrc||media[preview.dataset.v];
+  clip.src=warmVideoUrls.get(preview.dataset.v)||preview.currentSrc||media[preview.dataset.v];
   clip.controls=true;
   clip.playsInline=true;
   const close=document.createElement('button');
@@ -360,3 +400,4 @@ if(big){
 }
 home()
 if(!proof&&slides[at].dataset.n==='01')loadWork(tiles[0].querySelector('video'));
+if(!proof&&!params.has('capture'))setTimeout(warmDeck,0);
