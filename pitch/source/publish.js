@@ -19,7 +19,7 @@
         <a href="${workflow}" target="_blank" rel="noopener">Статус сборки</a>
         <a data-show href="#">Открыть опубликованный показ</a>
       </div>
-      <section data-remote>
+      <div data-remote>
         <p>Публикация обновит показ на GitHub Pages и запустит сборку файлов. До окончания сборки доступны файлы предыдущей версии.</p>
         <label>Токен GitHub<input type="password" data-token autocomplete="off" spellcheck="false"></label>
         <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Создать токен для этого репозитория</a>. Для публикации нужен доступ Contents на запись. Для отдельной пересборки нужен доступ Actions на запись.</p>
@@ -27,7 +27,7 @@
           <button type="button" data-publish>Опубликовать на GitHub</button>
           <button type="button" data-rebuild>Пересобрать файлы</button>
         </div>
-      </section>
+      </div>
       <p data-offline hidden>Для публикации откройте <a href="https://alyonasuglova.github.io/rodnusha-itsalive-pitch/pitch/light.html">онлайн-конструктор на GitHub</a>.</p>
       <output data-status role="status" aria-live="polite"></output>
     </form>`;
