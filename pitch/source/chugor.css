@@ -1,0 +1,49 @@
+/* 09. Заголовок, фон и подписи взяты из общей сетки слайда 06. */
+.fox .fox-work {position:absolute;inset:0;pointer-events:none}
+.fox .fox-paper {position:absolute;left:71px;top:219px;width:1280px;height:1214px;transform-origin:top left;transform:scale(.505,.505)}
+.fox .fox-draft {position:absolute;inset:0;margin:0}
+.fox .fox-draft img {display:block;width:100%;height:100%;filter:url(#foxStudy)}
+.fox .draft1{clip-path:polygon(0 0,68% 0,68% 32%,53% 32%,46% 41.5%,0 41.5%)}
+.fox .draft2{clip-path:polygon(0 42%,46% 42%,53% 32.5%,72% 32.5%,72% 49%,65% 58%,56% 61.6%,0 61.6%)}
+.fox .draft3{clip-path:polygon(34% 62.3%,56% 62.3%,65% 59%,72% 49.5%,85% 50%,85% 65%,77% 71%,72% 80%,34% 80%)}
+.fox .draft4{clip-path:polygon(34% 80.4%,73% 80.4%,78% 72%,85% 66%,98% 66%,98% 99.5%,34% 99.5%)}
+.fox .fox-pose,.fox .fox-design {position:absolute;inset:0}
+.fox .fox-pose img,.fox .fox-design img {position:absolute;display:block;height:auto;filter:url(#foxWhite)}
+.fox .fox-pose .graphic {width:668px;left:654px;top:302px}
+.fox .fox-pose .paint {width:620px;left:669px;top:318px;opacity:0}
+.fox .fox-design img {width:811px;left:1169px;top:259px}
+.fox .fox-design .white-v{clip-path:polygon(68.9% 29%,76.5% 31%,82.5% 29%,80% 34%,79% 40%,78% 47%,75% 47%,74% 38%,71% 33%);filter:none}
+.dark .fox .fox-draft img {filter:url(#foxStudyLight)}
+.dark .fox .fox-pose img, .dark .fox .fox-design img:first-child {filter:url(#foxWhite) drop-shadow(0 0 1.5px #bfebed99) drop-shadow(0 0 30px #a5e3ef38)}
+@media(prefers-reduced-motion:no-preference){
+ .liveShow:not(.editing) .fox.on .fox-draft{animation:appearFox .46s cubic-bezier(.17,.8,.24,1) var(--start) backwards}
+ .liveShow:not(.editing) .fox.on .fox-pose{animation:appearFox .58s cubic-bezier(.17,.8,.24,1) .64s backwards}
+ .liveShow:not(.editing) .fox.on .fox-design{animation:appearFox .64s cubic-bezier(.17,.8,.24,1) 1.17s backwards}
+ .liveShow:not(.editing) .fox.on .graphic{animation:designA 5.2s ease-in-out infinite}
+ .liveShow:not(.editing) .fox.on .paint{animation:designB 5.2s ease-in-out infinite}
+}
+@keyframes appearFox{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:none}}
+@keyframes designA{0%,47%,97%,100%{opacity:1}50%,94%{opacity:0}}
+@keyframes designB{0%,47%,97%,100%{opacity:0}50%,94%{opacity:1}}
+/* финальный образ: рисунок сменяется двумя 3D-рендерами, как в поиске силуэта */
+.fox .fox-design .render{opacity:0;filter:url(#foxWhite)}
+.fox .fox-design .r1{width:640px;left:1238px;top:482px}
+.fox .fox-design .r2{width:560px;left:1290px;top:437px}
+.dark .fox .fox-design .render{filter:url(#foxWhite) drop-shadow(0 0 1.5px #bfebed99) drop-shadow(0 0 30px #a5e3ef38)}
+@keyframes foxF0{0%,30%,97%,100%{opacity:1}33.3%,94%{opacity:0}}
+@keyframes foxF1{0%,30%,63.3%,100%{opacity:0}33.3%,60%{opacity:1}}
+@keyframes foxF2{0%,60%,97%,100%{opacity:0}63.3%,94%{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+.liveShow:not(.editing) .fox.on .fox-design .drawn{animation:designA 5.2s ease-in-out infinite}
+.liveShow:not(.editing) .fox.on .fox-design .r2{animation:designB 5.2s ease-in-out infinite}
+}
+
+.fox .fox-design .drawn{width:540px;left:1300px;top:298px}
+
+/* без первых эскизов: два блока крупно */
+.fox .fox-pose .graphic{width:900px;left:70px;top:190px}
+.fox .fox-pose .paint{width:835px;left:90px;top:212px}
+.fox .fox-design .drawn{width:756px;left:1080px;top:200px}
+.fox .fox-design .r2{width:784px;left:1066px;top:395px}
+.fox .fox-design .drawn{width:870px;left:930px;top:98px}
+.fox .fox-design .r2{width:900px;left:925px;top:322px}

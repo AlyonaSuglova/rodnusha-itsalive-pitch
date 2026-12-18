@@ -1,0 +1,38 @@
+/* Ночная палитра. Ширина, вёрстка и порядок слайдов одинаковы для двух версий. */
+body.dark{
+  --sea-text:#fff0d1;
+  --sea-hint:#a0e0d7;
+  --sea-fog:#e0efef;
+  --depth:linear-gradient(145deg,#193951 1%,#0b3042 51%,#041f2d 95%);
+}
+.dark section.day.pearl{background:var(--depth);color:var(--sea-text);--sea:var(--sea-hint)}
+.dark section.studio.day.pearl{
+  background:radial-gradient(ellipse 66% 100% at 91% 73%,#255267,transparent 95%),linear-gradient(155deg,#122c43,#021e2a 90%)
+}
+.dark .opening,.dark .pearl .story{color:var(--sea-text)}
+.dark .pearl>.display[style*="1635px"]{color:var(--sea-fog)!important}
+.dark .pearl .worksTitle,.dark .pearl.ref .cell:has(.lock[style*="94px"]),.dark .pearl.ref .cell:has(.lock[style*="53px"]){background:#85dace!important}
+.dark .pearl .tabletop .paper{outline-color:#fcefd7;box-shadow:0 12px 30px 8px #04142270,0 3px 4px 9px #0e253340}
+.dark .pearl .tabletop :is(.finalRod,.lastpaper,.groupFilm){outline-color:#fff1d6;box-shadow:0 17px 38px 9px #071a2a82,0 2px 6px 9px #162c3654}
+.dark .pearl.props .tabletop .moviePaper{outline:none;box-shadow:none}
+.dark section:is(.hero,.cast).day.pearl{
+ background:radial-gradient(ellipse 79% 62% at 57% 47%,#34536599,transparent 90%),var(--depth)
+}
+.dark .day.hero>.p:nth-child(2) img{filter:brightness(0) saturate(100%) invert(83%) sepia(18%) saturate(392%) hue-rotate(119deg) brightness(101%)!important}
+.dark :is(.hero,.cast).day.pearl>.txt.display:not(:first-child){color:var(--sea-hint)}
+.dark .cast .person,.dark .hero .spin,.dark .hero .emotion,.dark .finish .endActor{filter:drop-shadow(0 10px 13px #00131e40)}
+.dark .episode.day.pearl,.dark .finish.day.pearl{
+ background:radial-gradient(ellipse 65% 85% at 83% 14%,#195364 0%,transparent 87%),linear-gradient(144deg,#15364d,#0c3042 50%,#032231)
+}
+.dark .episode.pearl .giantNum{color:#296275}
+.dark .episode.pearl .story p{color:#f5f7f2}
+.dark .episode.pearl .epWatch{background:#96e0d4;color:#082837}
+.dark .episode.pearl .epWatch span{color:currentColor}
+.dark .episode.pearl .epWatch:is(:hover,:focus-visible){background:var(--sea-text);color:#082837}
+.dark .episode.pearl .phone{box-shadow:0 24px 49px -20px #000b178a,0 4px 8px #0515244e,0 0 0 2px #69838c}
+.dark .finish a:hover{color:#fff3dd}
+.dark .finish .lock a:hover{color:#143f50}
+.dark .pearl.finish .txt:not(.display,.pop){color:var(--sea-fog)}
+.dark .studioCast{bottom:-72px}
+
+.dark .partners img{filter:brightness(0) invert(1);opacity:.86}.dark .partners .more{color:#fff;opacity:.86}

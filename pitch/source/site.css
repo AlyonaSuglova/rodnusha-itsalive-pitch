@@ -1,0 +1,14 @@
+/* Сайт: все слайды подряд, скролл вместо листания. Слайд 1920×1080 ужимается до ширины окна */
+html{scroll-behavior:smooth;background:#fff}
+html:has(body.dark){background:#041f2d}
+body{overflow-x:hidden;overflow-y:auto}
+main{position:relative;top:auto;left:auto;width:100%;height:auto;transform:none;overflow:visible;user-select:auto}
+main>section{position:relative;inset:auto;display:block;width:1920px;height:1080px;zoom:var(--k,1)}
+
+.siteBar{position:fixed;top:16px;right:16px;z-index:900;display:flex;gap:4px;padding:4px;border-radius:999px;background:#ffffffd9;backdrop-filter:blur(14px);box-shadow:0 6px 24px -10px #0004;font:500 14px G,Arial,sans-serif}
+.siteBar button{border:0;border-radius:999px;padding:8px 14px;background:transparent;color:#202324;font:inherit;cursor:pointer}
+.siteBar button[aria-pressed=true]{background:#202324;color:#fff}
+.dark .siteBar{background:#0b3042d9;box-shadow:0 6px 24px -10px #0008}
+.dark .siteBar button{color:#fff0d1}
+.dark .siteBar button[aria-pressed=true]{background:#96e0d4;color:#082837}
+body.showFilm .siteBar{display:none}
