@@ -67,7 +67,8 @@ def make_powerpoint(frames, output, slides):
         for id,slide in visible.items():
             n=int(id)
             poster=frames/(id+".jpg")
-            changes[f"ppt/media/image{n}.jpeg"]=poster.read_bytes()
+            filename="image.jpeg" if n==1 else f"image{n}.jpeg"
+            changes["ppt/media/"+filename]=poster.read_bytes()
             part=f"ppt/slides/slide{n}.xml"
             if id in EPISODES:
                 key={"16":"f1","17":"f2","18":"a3","19":"f4"}[id]
