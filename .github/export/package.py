@@ -4,10 +4,12 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import zipfile
 from pathlib import Path
 from lxml import etree as ET
 from PIL import Image
+from fullscreen import split_episodes
 
 ROOT=Path(__file__).resolve().parents[2]
 TEMPLATE=Path(__file__).with_name("template.pptx")
@@ -107,7 +109,10 @@ def export(frames,output,theme):
     slides=json.loads((frames/"slides.json").read_text(encoding="utf-8"))
     output.mkdir(parents=True,exist_ok=True)
     deck=output/(NAME+".pptx")
-    make_powerpoint(frames,deck,slides)
+    with tempfile.TemporaryDirectory(prefix="rodnusha-pptx-") as directory:
+        interactive=Path(directory)/"slides.pptx"
+        make_powerpoint(frames,interactive,slides)
+        split_episodes(interactive,deck,ROOT/"pitch/assets/video")
     with zipfile.ZipFile(output/"Rodnusha-PowerPoint.zip","w") as archive:archive.write(deck,deck.name)
     images=[Image.open(frames/(slide["id"]+".jpg")).convert("RGB") for slide in slides]
     try:
