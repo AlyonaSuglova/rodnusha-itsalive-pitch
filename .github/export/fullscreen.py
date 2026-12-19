@@ -33,10 +33,11 @@ def render_episode(original, video, poster):
         "pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p,"
         f"tpad=stop_mode=clone:stop_duration=1.35,fade=t=out:st={length+.65:.3f}:d=0.65"
     )
-    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(original), "-map", "0:v:0", "-map", "0:a:0",
-                    "-vf", filter_video, "-af", "apad", "-t", f"{length+1.35:.3f}", "-c:v", "libx264",
-                    "-preset", "veryfast", "-crf", "18", "-profile:v", "high", "-level:v", "4.1", "-threads", "3",
-                    "-c:a", "aac", "-b:a", "224k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", str(video)], check=True)
+    if not video.is_file():
+        subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(original), "-map", "0:v:0", "-map", "0:a:0",
+                        "-vf", filter_video, "-af", "apad", "-t", f"{length+1.35:.3f}", "-c:v", "libx264",
+                        "-preset", "veryfast", "-crf", "18", "-profile:v", "high", "-level:v", "4.1", "-threads", "3",
+                        "-c:a", "aac", "-b:a", "224k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", str(video)], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(video), "-frames:v", "1",
                     "-q:v", "2", str(poster)], check=True)
     return round(duration(video) * 1000)
@@ -51,7 +52,7 @@ def add_auto_play(slide, milliseconds):
     ET.SubElement(condition, tag(P, "tn"), val=sequence.get("id"))
     timing.find(".//p:cmd/p:cBhvr/p:cTn", NS).set("dur", str(milliseconds))
     timing.find(".//p:video", NS).set("fullScrn", "0")
-    slide.insert(slide.index(timing), ET.Element(tag(P, "transition"), advClick="1", advTm=str(milliseconds + 100)))
+    slide.insert(slide.index(timing), ET.Element(tag(P, "transition"), advClick="1", advTm="100"))
 
 def split_episodes(source, output, web=None, rendered=None):
     with tempfile.TemporaryDirectory(prefix="rodnusha-episodes-") as temp, zipfile.ZipFile(source) as base:
